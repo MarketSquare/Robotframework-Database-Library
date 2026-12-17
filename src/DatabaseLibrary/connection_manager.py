@@ -31,6 +31,8 @@ else:
     except ImportError:
         Secret = None
 
+_IBMDB_DRIVER_ALREADY_ADDED_TO_PATH = False
+
 
 @dataclass
 class Connection:
@@ -152,7 +154,6 @@ class ConnectionManager:
 
     def __init__(self, warn_on_connection_overwrite=True):
         self.connection_store: ConnectionStore = ConnectionStore(warn_on_overwrite=warn_on_connection_overwrite)
-        self.ibmdb_driver_already_added_to_path: bool = False
 
     @staticmethod
     def _hide_password_values(string_with_pass, params_separator=","):
@@ -350,7 +351,8 @@ class ConnectionManager:
 
         if db_api_module_name in ["ibm_db", "ibm_db_dbi"]:
             if os.name == "nt":
-                if not self.ibmdb_driver_already_added_to_path:
+                global _IBMDB_DRIVER_ALREADY_ADDED_TO_PATH
+                if not _IBMDB_DRIVER_ALREADY_ADDED_TO_PATH:
                     spec = importlib.util.find_spec(db_api_module_name)
                     if spec is not None:
                         logger.info(
@@ -360,7 +362,7 @@ class ConnectionManager:
                         clidriver_bin_path = os.path.join(site_packages_path, "clidriver", "bin")
                         if os.path.exists(clidriver_bin_path):
                             os.add_dll_directory(clidriver_bin_path)
-                            self.ibmdb_driver_already_added_to_path = True
+                            _IBMDB_DRIVER_ALREADY_ADDED_TO_PATH = True
                             logger.info(f"Added default CLI driver location to DLL search path: '{clidriver_bin_path}'")
                         else:
                             logger.info(f"Default CLI driver location folder not found: '{clidriver_bin_path}'")
