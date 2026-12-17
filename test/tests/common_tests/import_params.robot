@@ -2,6 +2,8 @@
 Documentation    Tests for parameters used when importing the library
 Suite Setup    Get RF version
 
+Resource            ../../resources/common.resource
+
 *** Variables ***
 ${OLD_RF_VERSION}    unknown
 *** Keywords ***
