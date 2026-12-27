@@ -389,9 +389,10 @@ class Query:
                     current_statement += line + " "
                     continue
                 quotes = 0
+                inside_quoted_string = False
                 # "select * from person;" -> ["select..", ""]
                 for sqlFragment in sqlFragments:
-                    if len(sqlFragment.strip()) == 0:
+                    if not inside_quoted_string and not sqlFragment.strip():
                         continue
 
                     if inside_statements_group:
