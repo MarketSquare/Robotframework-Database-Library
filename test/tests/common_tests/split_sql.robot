@@ -54,6 +54,16 @@ Run Script With Semicolons In Values
     Should Be Equal As Strings    ${results}[0]    (3, 'Hello; world', 'Another; value')
     Should Be Equal As Strings    ${results}[1]    (4, 'May the Force; ', 'be with you;')
 
+Execute SQL String Preserves Consecutive Semicolons In Values
+    ${sql}=    Catenate    INSERT INTO person VALUES(1, 'Mary;;Jane', 'Smith; ;Jones');;
+    ...    INSERT INTO person VALUES(2, 'John', 'Doe');
+    Execute Sql String    ${sql}    split=True
+    ${results}=    Query    SELECT first_name, last_name FROM person ORDER BY id
+    Length Should Be    ${results}    2
+    Should Be Equal    ${results}[0][0]    Mary;;Jane
+    Should Be Equal    ${results}[0][1]    Smith; ;Jones
+    Should Be Equal    ${results}[1][0]    John
+
 Run Script With Semicolons And Quotes In Values
     Run SQL Script File    semicolons_and_quotes_in_values    split=True
     ${sql}=    Catenate    select * from person
